@@ -8,6 +8,8 @@ import {
 // Values
 pub fn compare_snapshots(Array[Claim], Array[Event], Array[Claim], Array[Event]) -> Result[Array[SnapshotChange], SnapshotProblem]
 
+pub fn export_csv(Array[TracedLine], include_balanced? : Bool, spreadsheet_safe? : Bool) -> String
+
 pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
 
 pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
