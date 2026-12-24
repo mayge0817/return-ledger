@@ -1,0 +1,8 @@
+event_id,claim_id,action,units
+in:01,A,receive,1
+pay:01,A,refund,3
+in:01,A,receive,1
+in:02,A,receive,1
+pay:02,B,refund,1
+in:03,"C,003",receive,3
+pay:03,"C,003",refund,1

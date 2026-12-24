@@ -39,6 +39,28 @@ review A: expected=3
 
 See [the executable example](cmd/demo/main.mbt) for a complete call from another package.
 
+## Check two CSV files locally
+
+The optional command uses the JS target and Node.js 22.13+ for local file I/O. No npm packages or access tokens are needed. It has been tested with Node.js 24 and MoonBit 0.1.20261218. Run from the repository root.
+
+```sh
+moon run cmd/audit --target js -- examples/claims.csv examples/events.csv
+node examples/smoke.mjs
+```
+
+The first command writes [the expected report](examples/report.csv) to standard output. The second checks both the report and a malformed batch. The library and the demo above work without Node.js on Wasm GC.
+
+| Input | Required columns, in order | Accepted values |
+| --- | --- | --- |
+| [Claims](examples/claims.csv) | `claim_id,units,mode` | `return` or `refund_only` |
+| [Postings](examples/events.csv) | `event_id,claim_id,action,units` | `receive` or `refund` |
+
+Each file must be readable UTF-8 and at most 8 MiB for the command. Use decimal counts from 1 to 2147483647. Double quotes, embedded newlines and escaped quotes in IDs are supported. A malformed record stops parsing. For well-formed records, validation reports the affected input records together on standard error. The command returns a failure status and no CSV when inputs are invalid. Business discrepancies in valid data are a successful run.
+
+The report has one row per issue. A line with both an excess receipt and an outstanding refund appears twice. Do not sum repeated claim totals. Source positions count from the first data record after the header, so `1->3` means the third posting repeats the first. Error messages from the command include the header when counting records. A multiline field still belongs to one record.
+
+先用两份示例表运行。A 行只核对到两次独立入库，仍少 1 件。B 为仅退款且已退齐，默认不出现在异常表。C,003 多收 1 件、少退 1 件，输出两条异常。原始表不会被改写。打开报告时请把编号列按文本导入，保留前导零。
+
 ## API contract
 
 `reconcile(claims, events)` accepts a complete snapshot and returns `Result[Report, Problem]`. It performs no I/O. Callers supply stable claim IDs and globally unique event IDs such as `in:42` and `pay:42`. IDs are case-sensitive, with no normalization. Pass positive integer unit counts. Amounts in currency are outside the API.
@@ -58,6 +80,19 @@ Call `trace(claims, events)` when you need to explain the totals. It runs the sa
 In the example, the refund at row 2 covers three items. The two physical receipts at rows 1 and 4 only cover two. Counting the repeated scan at row 3 would hide the missing item. The trace retains that row for review while excluding it from the balance.
 
 Tracing takes an additional linear pass and retains one position per input event. For totals alone, call `reconcile`. A conflicting event ID rejects both APIs with the same error. A caller can locate conflicts in its source by matching that ID.
+
+## Working with snapshots
+
+| Call | Use |
+| --- | --- |
+| `read_claims_csv` and `read_events_csv` | Parse typed records. CSV errors give one-based record and column positions, including the header. |
+| `validate` | Report independent input errors and point repeated IDs back to the original row. Array positions start at 1. |
+| `apply_voids` | Remove an entire posting and its replays after validating the original snapshot. Preserve the original records and void log. Map the returned effective positions back with `source_rows`. |
+| `review_queue` | Group unresolved lines by business day using a supplied day number and optional due dates. Undated claims and unmatched date keys remain visible. |
+| `compare_snapshots` | Find added, removed, reopened, resolved or changed lines across two validated snapshots. Reordering and replays alone produce no changes. |
+| `export_csv` | Export traced lines with CRLF. Use `include_balanced=true` for all claims. The default prefixes suspicious spreadsheet identifiers with an apostrophe. Use `spreadsheet_safe=false` only in a trusted text-only importer. |
+
+See [the public signatures](pkg.generated.mbti) and [cross-checks](assurance_test.mbt). The latter compare every four-event sequence over a fixed seven-event alphabet with a separate reference calculation and verify per-line evidence for 10,000 claims with 50,000 postings.
 
 ## Development
 

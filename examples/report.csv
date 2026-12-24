@@ -1,0 +1,4 @@
+claim_id,mode,authorized,refunded,received,issue_code,quantity,source_rows,replay_rows
+"A",return,3,3,2,awaiting_receipt,1,1|2|4,1->3
+"C,003",return,2,1,3,excess_receipt,1,6|7,
+"C,003",return,2,1,3,awaiting_refund,1,6|7,

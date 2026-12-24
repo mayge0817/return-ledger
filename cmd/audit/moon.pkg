@@ -1,0 +1,7 @@
+import {
+  "mayge0817/return_ledger" @ledger,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

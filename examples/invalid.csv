@@ -1,0 +1,4 @@
+event_id,claim_id,action,units
+original,A,receive,1
+original,A,receive,2
+other,Z,refund,1
