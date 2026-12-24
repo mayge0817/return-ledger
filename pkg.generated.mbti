@@ -10,6 +10,8 @@ pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
 
 pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
 
+pub fn validate(Array[Claim], Array[Event]) -> Array[Diagnostic]
+
 // Errors
 
 // Types and methods
@@ -24,6 +26,20 @@ pub(all) struct Claim {
   id : String
   units : Int32
   refund_only : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  source : DiagnosticSource
+  row : Int32
+  first_row : Int32?
+  problem : Problem
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DiagnosticSource {
+  Claims
+  Events
 }
 
 #derive(Eq, @debug.Debug)
