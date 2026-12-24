@@ -18,6 +18,8 @@ pub fn read_events_csv(String) -> Result[Array[Event], CsvProblem]
 
 pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
 
+pub fn review_queue(Array[TracedLine], Int32, due_days? : Map[String, Int32]) -> ReviewQueue
+
 pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
 
 pub fn validate(Array[Claim], Array[Event]) -> Array[Diagnostic]
@@ -113,6 +115,28 @@ pub(all) enum Problem {
 pub(all) struct Report {
   lines : Array[Finding]
   replays : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReviewItem {
+  line : TracedLine
+  kind : ReviewKind
+  due_day : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReviewKind {
+  Pending
+  Discrepancy
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReviewQueue {
+  overdue : Array[ReviewItem]
+  due_today : Array[ReviewItem]
+  upcoming : Array[ReviewItem]
+  undated : Array[ReviewItem]
+  unmatched_due_ids : Array[String]
 }
 
 #derive(Eq, @debug.Debug)
