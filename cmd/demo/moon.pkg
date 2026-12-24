@@ -1,0 +1,5 @@
+import {
+  "mayge0817/return_ledger" @ledger,
+}
+
+pkgtype(kind: "executable")
