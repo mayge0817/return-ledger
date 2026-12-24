@@ -37,4 +37,22 @@ fn main {
       }
     }
   }
+  match @ledger.trace(claims, events) {
+    Err(_) => abort("Invalid demo input")
+    Ok(lines) =>
+      for line in lines {
+        if line.finding.issues.is_empty() {
+          continue
+        }
+        println("review \{line.claim.id}: expected=\{line.claim.units}")
+        for posting in line.postings {
+          println(
+            "  row \{posting.first_row} \{posting.event.id} units=\{posting.event.units}",
+          )
+          for row in posting.replay_rows {
+            println("    row \{row} ignored as a replay")
+          }
+        }
+      }
+  }
 }

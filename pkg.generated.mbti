@@ -1,0 +1,86 @@
+// Generated file, DON'T EDIT IT
+package "mayge0817/return_ledger"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
+
+pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Action {
+  Refund
+  Receive
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Claim {
+  id : String
+  units : Int32
+  refund_only : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Event {
+  id : String
+  claim_id : String
+  action : Action
+  units : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Finding {
+  claim_id : String
+  refunded : Int32
+  received : Int32
+  issues : Array[Issue]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Issue {
+  AwaitingReceipt(Int32)
+  AwaitingRefund(Int32)
+  ExcessReceipt(Int32)
+  ExcessRefund(Int32)
+  UnexpectedReceipt(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Posting {
+  event : Event
+  first_row : Int32
+  replay_rows : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Problem {
+  InvalidClaim(String)
+  RepeatedClaim(String)
+  InvalidEvent(String)
+  UnknownClaim(String)
+  ConflictingEvent(String)
+  QuantityOverflow(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Report {
+  lines : Array[Finding]
+  replays : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TracedLine {
+  claim : Claim
+  finding : Finding
+  postings : Array[Posting]
+}
+
+// Type aliases
+
+// Traits

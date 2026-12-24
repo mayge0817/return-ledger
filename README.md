@@ -30,6 +30,11 @@ replays=1
 A received=2 refunded=3 issues=1
   missing receipt: 1
 B received=0 refunded=1 issues=0
+review A: expected=3
+  row 1 in:01 units=1
+    row 3 ignored as a replay
+  row 2 pay:01 units=3
+  row 4 in:02 units=1
 ```
 
 See [the executable example](cmd/demo/main.mbt) for a complete call from another package.
@@ -45,6 +50,14 @@ See [the executable example](cmd/demo/main.mbt) for a complete call from another
 - A replay across two calls is detected only if both copies are in the same input snapshot. Persist events in the calling application. Correct an erroneous event upstream before taking the next snapshot.
 
 The implementation uses maps keyed by claim ID and event ID. Expected running time is linear in the number of input records for bounded ID lengths. Memory scales with the number of claims and distinct events.
+
+## Locate a discrepancy
+
+Call `trace(claims, events)` when you need to explain the totals. It runs the same validation and returns one `TracedLine` per claim. Each line holds the original claim, the computed finding and its distinct postings in order of first appearance. A posting includes its full event, the one-based index of its first occurrence and every one-based replay index. These positions refer to the supplied events array. If an importer filters or sorts records, keep a mapping to its original source rows.
+
+In the example, the refund at row 2 covers three items. The two physical receipts at rows 1 and 4 only cover two. Counting the repeated scan at row 3 would hide the missing item. The trace retains that row for review while excluding it from the balance.
+
+Tracing takes an additional linear pass and retains one position per input event. For totals alone, call `reconcile`. A conflicting event ID rejects both APIs with the same error. A caller can locate conflicts in its source by matching that ID.
 
 ## Development
 
