@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn compare_snapshots(Array[Claim], Array[Event], Array[Claim], Array[Event]) -> Result[Array[SnapshotChange], SnapshotProblem]
+
 pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
 
 pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
@@ -88,6 +90,41 @@ pub(all) enum Problem {
 pub(all) struct Report {
   lines : Array[Finding]
   replays : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SnapshotChange {
+  claim_id : String
+  kind : SnapshotChangeKind
+  before : SnapshotLine?
+  after : SnapshotLine?
+  units_delta : Int32
+  received_delta : Int32
+  refunded_delta : Int32
+  issues_added : Array[Issue]
+  issues_removed : Array[Issue]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SnapshotChangeKind {
+  ClaimAdded
+  ClaimRemoved
+  IssuesResolved
+  IssuesOpened
+  StillFlagged
+  BalancedChanged
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SnapshotLine {
+  claim : Claim
+  finding : Finding
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SnapshotProblem {
+  BeforeProblem(Problem)
+  AfterProblem(Problem)
 }
 
 #derive(Eq, @debug.Debug)
