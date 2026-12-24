@@ -10,6 +10,10 @@ pub fn compare_snapshots(Array[Claim], Array[Event], Array[Claim], Array[Event])
 
 pub fn export_csv(Array[TracedLine], include_balanced? : Bool, spreadsheet_safe? : Bool) -> String
 
+pub fn read_claims_csv(String) -> Result[Array[Claim], CsvProblem]
+
+pub fn read_events_csv(String) -> Result[Array[Event], CsvProblem]
+
 pub fn reconcile(Array[Claim], Array[Event]) -> Result[Report, Problem]
 
 pub fn trace(Array[Claim], Array[Event]) -> Result[Array[TracedLine], Problem]
@@ -30,6 +34,13 @@ pub(all) struct Claim {
   id : String
   units : Int32
   refund_only : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvProblem {
+  record : Int32
+  column : Int32
+  reason : String
 }
 
 #derive(Eq, @debug.Debug)
