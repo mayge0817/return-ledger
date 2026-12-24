@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn apply_voids(Array[Claim], Array[Event], Array[Void]) -> Result[VoidResult, VoidProblem]
+
 pub fn compare_snapshots(Array[Claim], Array[Event], Array[Claim], Array[Event]) -> Result[Array[SnapshotChange], SnapshotProblem]
 
 pub fn export_csv(Array[TracedLine], include_balanced? : Bool, spreadsheet_safe? : Bool) -> String
@@ -27,6 +29,14 @@ pub fn validate(Array[Claim], Array[Event]) -> Array[Diagnostic]
 pub(all) enum Action {
   Refund
   Receive
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AppliedVoid {
+  request : Void
+  first_row : Int32
+  replay_rows : Array[Int32]
+  original : Posting
 }
 
 #derive(Eq, @debug.Debug)
@@ -145,6 +155,29 @@ pub(all) struct TracedLine {
   claim : Claim
   finding : Finding
   postings : Array[Posting]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Void {
+  id : String
+  event_id : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VoidProblem {
+  OriginalProblem(Problem)
+  InvalidVoid(Int32, Void)
+  VoidIdCollision(Int32, Int32, String)
+  ConflictingVoid(Int32, Int32, String)
+  UnknownVoidTarget(Int32, String)
+  AlreadyVoided(Int32, Int32, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoidResult {
+  effective_events : Array[Event]
+  source_rows : Array[Int32]
+  applied : Array[AppliedVoid]
 }
 
 // Type aliases
